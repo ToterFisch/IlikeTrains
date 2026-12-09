@@ -2,8 +2,11 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using UnityEngine.Tilemaps;
+using System.Collections.Generic;
 public class PlayerManagerScript : MonoBehaviour//, IDragHandler
 {
+    public TileBase[] straighttrackimage = new TileBase[4];
+    public TileBase[] gaytrackimage = new TileBase[4];
     public GameObject trainsui;
     public GameObject tracksui;
     public GameObject buildsui;
@@ -12,6 +15,10 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
     public Vector2 difference;
     public bool dragged;
     public Tilemap details;
+    public string toplace;
+    public Vector3Int last;
+    public int direction;
+    public Dictionary<Vector3Int,Track> tracks = new Dictionary<Vector3Int,Track>();
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -22,14 +29,46 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         buildsui = GameObject.Find("Buildingpanel");
         tracksui.SetActive(false);
         buildsui.SetActive(false);
+        direction = 0;
     }
 
     // Update is called once per frame
     void Update()
     {
-        Vector3 mousepos = Input.mousePosition; 
+        Vector3 mousepos = Camera.main.ScreenToWorldPoint(Input.mousePosition); //the screen to world stuff solves a problem i had 
         Vector3Int tilepos = details.WorldToCell(mousepos);
         TileBase tile = details.GetTile(tilepos);
+        
+        
+        if (tile == null || tilepos == last)
+        {
+            if (toplace == "straight")
+            {
+                details.SetTile(last,null);
+                details.SetTile(tilepos,straighttrackimage[direction]);
+                Debug.Log("straight");
+                last = tilepos;
+            }
+            else if (toplace == "gay")
+            {
+                details.SetTile(last,null);
+                details.SetTile(tilepos,gaytrackimage[direction]);
+                Debug.Log("gay");
+                last = tilepos;
+            }
+            else
+            {
+                last = Vector3Int.zero;
+            }
+        }
+        if (Input.GetMouseButtonDown(0))
+        {
+            if (toplace == "straight")
+            {
+                last = Vector3Int.zero;
+                tracks.Add(tilepos,new Track(tilepos,0,2,1));
+            }
+        }
         if (Input.GetMouseButtonDown(1))
         {
             startposition = new Vector2 (mousepos.x,mousepos.y);
@@ -41,15 +80,22 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             startposition = currentposition;
             difference = new Vector2(difference.x/100,difference.y/100);
             Vector2 newposition = new Vector2 (camera.transform.position.x,camera.transform.position.y)+difference;
-            Debug.Log(newposition);
-            Debug.Log("penis"+difference);
             camera.transform.position = new Vector3(newposition.x,newposition.y,camera.transform.position.z);
         }
         if (Input.GetMouseButtonUp(1))
         {
             startposition = new Vector3(0,0,0);
         }
-       
+        if(Input.GetAxisRaw("Mouse ScrollWheel") > 0)
+        {
+            direction = direction +1;
+            direction = direction%4;
+        }
+        else if(Input.GetAxisRaw("Mouse ScrollWheel") < 0)
+        {       
+            direction = direction -1;
+            direction = Mathf.Abs(direction%4);
+        }
     }
     /*public void OnDrag (PointerEventData evda)
     {

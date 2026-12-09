@@ -113738,6 +113738,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3a3d9dbb217abf8e6a4f5aae13ea3108, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  straighttrackimage:
+  - {fileID: 11400000, guid: c28f6ed81945ab82f9f8af8b02cc1c96, type: 2}
+  - {fileID: 11400000, guid: 59bf9314603a53b51b145d6456f83e8f, type: 2}
+  - {fileID: 11400000, guid: c28f6ed81945ab82f9f8af8b02cc1c96, type: 2}
+  - {fileID: 11400000, guid: 59bf9314603a53b51b145d6456f83e8f, type: 2}
+  gaytrackimage:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   trainsui: {fileID: 0}
   tracksui: {fileID: 0}
   buildsui: {fileID: 0}
@@ -113746,6 +113756,9 @@ MonoBehaviour:
   difference: {x: 0, y: 0}
   dragged: 0
   details: {fileID: 2123542461}
+  toplace: straight
+  last: {x: 0, y: 0, z: 0}
+  direction: 0
 --- !u!4 &495969836
 Transform:
   m_ObjectHideFlags: 0
