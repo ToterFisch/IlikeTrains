@@ -3,8 +3,11 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using UnityEngine.Tilemaps;
 using System.Collections.Generic;
+using TMPro;
 public class PlayerManagerScript : MonoBehaviour//, IDragHandler
 {
+    public int money;
+    public TMP_Text moneyui;
     public TileBase[] straighttrackimage = new TileBase[4];
     public TileBase[] gaytrackimage = new TileBase[4];
     public GameObject trainsui;
@@ -39,7 +42,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         Vector3Int tilepos = details.WorldToCell(mousepos);
         TileBase tile = details.GetTile(tilepos);
         
-        
+        moneyui.text = money.ToString();
         if (tile == null || tilepos == last)
         {
             if (toplace == "straight")
@@ -66,7 +69,12 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             if (toplace == "straight")
             {
                 last = Vector3Int.zero;
-                tracks.Add(tilepos,new Track(tilepos,0,2,1));
+                tracks.Add(tilepos,new Track(tilepos,direction,2,1));
+            }
+            if (toplace == "gay")
+            {
+                last = Vector3Int.zero;
+                tracks.Add(tilepos,new Track(tilepos,direction,2,1));
             }
         }
         if (Input.GetMouseButtonDown(1))
@@ -96,6 +104,15 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             direction = direction -1;
             direction = Mathf.Abs(direction%4);
         }
+        if (Input.GetKey(KeyCode.Escape))
+        {
+            if (toplace != null)
+            {
+                toplace = null;
+                details.SetTile(last,null);
+                last = Vector3Int.zero;
+            }
+        }
     }
     /*public void OnDrag (PointerEventData evda)
     {
@@ -121,5 +138,9 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         trainsui.SetActive(false);
         tracksui.SetActive(false);
         buildsui.SetActive(true);
+    }
+    public void setToPlace(string text)
+    {
+        toplace = text;
     }
 }
