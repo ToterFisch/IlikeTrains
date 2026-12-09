@@ -86,7 +86,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             Vector2 currentposition = new Vector2 (mousepos.x,mousepos.y);
             difference = startposition - currentposition;
             startposition = currentposition;
-            difference = new Vector2(difference.x/100,difference.y/100);
+            difference = new Vector2(difference.x*Time.deltaTime*500,difference.y*Time.deltaTime*500);
             Vector2 newposition = new Vector2 (camera.transform.position.x,camera.transform.position.y)+difference;
             camera.transform.position = new Vector3(newposition.x,newposition.y,camera.transform.position.z);
         }
