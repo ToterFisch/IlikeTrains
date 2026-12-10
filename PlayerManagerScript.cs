@@ -6,10 +6,12 @@ using System.Collections.Generic;
 using TMPro;
 public class PlayerManagerScript : MonoBehaviour//, IDragHandler
 {
+    public WorldManagerScript world;
     public int money;
     public TMP_Text moneyui;
     public TileBase[] straighttrackimage = new TileBase[4];
     public TileBase[] gaytrackimage = new TileBase[4];
+    public TileBase stationtile;
     public GameObject trainsui;
     public GameObject tracksui;
     public GameObject buildsui;
@@ -49,18 +51,24 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             {
                 details.SetTile(last,null);
                 details.SetTile(tilepos,straighttrackimage[direction]);
-                Debug.Log("straight");
                 last = tilepos;
             }
             else if (toplace == "gay")
             {
                 details.SetTile(last,null);
                 details.SetTile(tilepos,gaytrackimage[direction]);
-                Debug.Log("gay");
+                last = tilepos;
+            }
+            else if (toplace == "station")
+            {
+                
+                details.SetTile(last,null);
+                details.SetTile(tilepos,gaytrackimage[direction]);
                 last = tilepos;
             }
             else
             {
+                details.SetTile(last,null);
                 last = Vector3Int.zero;
             }
         }
@@ -69,12 +77,12 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             if (toplace == "straight")
             {
                 last = Vector3Int.zero;
-                tracks.Add(tilepos,new Track(tilepos,direction,2,1));
+                tracks.Add(tilepos,new Track(tilepos,direction,(direction+2)%4,1));
             }
             if (toplace == "gay")
             {
                 last = Vector3Int.zero;
-                tracks.Add(tilepos,new Track(tilepos,direction,2,1));
+                tracks.Add(tilepos,new Track(tilepos,direction,(direction+1)%4,1));
             }
         }
         if (Input.GetMouseButtonDown(1))
@@ -121,6 +129,41 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         position += evda.delta;
         camera.transform.position = new Vector3 (position.x,position.y,camera.transform.position.z);
     }*/
+    public int IsVillage(Vector3Int pos)
+    {
+        for (int i = 0; i < world.villages.Count; i++)
+        {
+            if (world.villages[i].Contains(pos))
+            {
+                return i;
+            }
+        }
+        Vector3Int[] directions =
+        {
+            new Vector3Int(pos.x-1,pos.y,pos.z),
+            new Vector3Int(pos.x+1,pos.y,pos.z),
+            new Vector3Int(pos.x,pos.y-1,pos.z),
+            new Vector3Int(pos.x,pos.y+1,pos.z)
+        };
+        /*TileBase[] directiontiles = {
+            details.GetTile(directions[0]),
+            details.GetTile(directions[1]),
+            details.GetTile(directions[2]),                         dont know why i did this it is completely unecessary
+            details.GetTile(directions[3])
+        };*/
+
+        for (int i = 0; i < 3; i++)
+        {
+            for (int o = 0; o < world.villages.Count; o++)
+            {
+                if (world.villages[o].Contains(directions[i]))
+                {
+                    return o;
+                }
+            }
+        }
+        return 0;
+    }
     public void OpenTrains()
     {
         trainsui.SetActive(true);

@@ -5,7 +5,7 @@ public class Track
     public Vector3Int position;
     public int direction1;
     public int direction2;
-    public int quality;
+    public int quality; //quality 10 means its a train station the other ones are used to calculate the speed
     //public int direction3; as soon as you can place normal tracks
     public Track(Vector3Int position, int direction1, int direction2, int quality)
     {
