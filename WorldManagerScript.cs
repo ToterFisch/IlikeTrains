@@ -8,6 +8,7 @@ public class WorldManagerScript : MonoBehaviour
 {
     public PlayerManagerScript player;
     public List<List<Vector3Int>> villages = new List<List<Vector3Int>>();
+    public List<string> villagename = new List<string>();
     public int vilcount;
     public List<List<Vector3Int>> forests = new List<List<Vector3Int>>();
     public int forcount;
@@ -39,6 +40,7 @@ public class WorldManagerScript : MonoBehaviour
                 new Vector3Int(7,8,-5),
                 new Vector3Int(6,9,-5)
             });
+            SetVillageName("Pfaffenhofen");
             Debug.Log("in between");
             SetForests(new List<Vector3Int>(){
                 new Vector3Int(23,1,-5),
@@ -49,6 +51,10 @@ public class WorldManagerScript : MonoBehaviour
             });
             Debug.Log("after");
         }
+    }
+    public void SetVillageName (string name)
+    {
+        villagename.Add(name);
     }
     public void SetVillages(List<Vector3Int> liste)
     {
