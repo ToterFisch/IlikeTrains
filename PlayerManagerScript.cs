@@ -97,12 +97,12 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         
         if (Input.GetMouseButtonDown(0))
         {
-            if (toplace == "straight")
+            if (toplace == "straight" && CanPlaceTrack(tilepos))
             {
                 last = Vector3Int.zero;
                 tracks.Add(tilepos,new Track(tilepos,direction,(direction+2)%4,1,false));
             }
-            if (toplace == "gay")
+            if (toplace == "gay" && CanPlaceTrack(tilepos))
             {
                 last = Vector3Int.zero;
                 tracks.Add(tilepos,new Track(tilepos,direction,(direction+1)%4,1,false));
@@ -186,7 +186,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
                 return i;
             }
         }
-        Debug.Log("after For");
+        //Debug.Log("after For");
         Vector3Int[] directions =
         {
             new Vector3Int(pos.x-1,pos.y,pos.z),
@@ -224,15 +224,38 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             new Vector3Int(pos.x,pos.y-1,pos.z),
             new Vector3Int(pos.x,pos.y+1,pos.z)
         };
+        Track theoretical = new Track(pos,-1,-1,-1,false);
         if (toplace == "straight")
         {
-            Track theoretical = new Track()
+            //Debug.Log("straigth");
+            theoretical = new Track(pos,(direction+2)%4,direction,1,false);
         }
-        
-        for (int i = 0; i<3; i++)
+        else if (toplace == "gay")         //i forgot the else here
         {
-            if (tracks[directions[i]].direction1 = (direction+2)%4)
+            //Debug.Log("gay");
+            theoretical = new Track(pos,(direction+1)%4,direction,1,false);
         }
+        else
+        {
+            theoretical = new Track(pos,-1,-1,-1,false);
+        }
+
+        //Debug.Log(theoretical.direction1);
+        for (int i = 0; i<4; i++)
+        {
+            Debug.Log(directions[i]);
+            if (tracks.ContainsKey(directions[i]))
+            {
+                Debug.Log(tracks[directions[i]].direction1.ToString()+tracks[directions[i]].direction2.ToString()+theoretical.direction2.ToString()+theoretical.direction1.ToString());
+                Debug.Log((tracks[directions[i]].direction1 == theoretical.direction1).ToString() + (tracks[directions[i]].direction1 == theoretical.direction2).ToString() + (tracks[directions[i]].direction2 == theoretical.direction1).ToString() + (tracks[directions[i]].direction2 == theoretical.direction2).ToString());
+                if (tracks[directions[i]].direction1 == theoretical.direction1 || tracks[directions[i]].direction1 == theoretical.direction2 || tracks[directions[i]].direction2 == theoretical.direction1 || tracks[directions[i]].direction2 == theoretical.direction2)
+                {
+                    return true;
+                }
+            }
+            
+        }
+        return false;
     }
     public int IsForest(Vector3Int pos)
     {
