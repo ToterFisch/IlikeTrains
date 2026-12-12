@@ -14,7 +14,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
     public TMP_Text moneyui;
     public TileBase[] straighttrackimage = new TileBase[4];
     public TileBase[] gaytrackimage = new TileBase[4];
-    public TileBase stationtile;
+    public TileBase[] stationtiles = new TileBase[4];
     public GameObject trainsui;
     public GameObject tracksui;
     public GameObject buildsui;
@@ -26,7 +26,9 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
     public string toplace;
     public Vector3Int last;
     public int direction;
+    public int dir;
     public Dictionary<Vector3Int,Track> tracks = new Dictionary<Vector3Int,Track>();
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -50,6 +52,11 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         int village = IsVillage(tilepos);
         Debug.Log("village "+village);
         moneyui.text = money.ToString();
+        if (village > -1)
+        {
+            Debug.Log("villaje"+village);
+            ActivateVillage(village);
+        }
         if (tile == null || tilepos == last)
         {
             if (toplace == "straight")
@@ -66,10 +73,13 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             }
             else if (toplace == "station")
             {
+                if(village > -1)
+                {
+                    details.SetTile(last,null);
+                    details.SetTile(tilepos,stationtiles[direction]);
+                    last = tilepos;
+                }
                 
-                details.SetTile(last,null);
-                details.SetTile(tilepos,gaytrackimage[direction]);
-                last = tilepos;
             }
             
             else
@@ -77,24 +87,30 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
                 details.SetTile(last,null);
                 last = Vector3Int.zero;
             }
-            villageUI.SetActive(false);
+            if (village == -1)
+            {
+                villageUI.SetActive(false);
+            }
+            
         }
-        else if (village > -1)
-        {
-            ActivateVillage(village);
-        }
+        
         
         if (Input.GetMouseButtonDown(0))
         {
             if (toplace == "straight")
             {
                 last = Vector3Int.zero;
-                tracks.Add(tilepos,new Track(tilepos,direction,(direction+2)%4,1));
+                tracks.Add(tilepos,new Track(tilepos,direction,(direction+2)%4,1,false));
             }
             if (toplace == "gay")
             {
                 last = Vector3Int.zero;
-                tracks.Add(tilepos,new Track(tilepos,direction,(direction+1)%4,1));
+                tracks.Add(tilepos,new Track(tilepos,direction,(direction+1)%4,1,false));
+            }
+            if (toplace == "station")
+            {
+                last = Vector3Int.zero;
+                tracks.Add(tilepos,new Track(tilepos,direction,(direction+2)%4,1,true));
             }
         }
         if (Input.GetMouseButtonDown(1))
@@ -106,7 +122,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             Vector2 currentposition = new Vector2 (mousepos.x,mousepos.y);
             difference = startposition - currentposition;
             startposition = currentposition;
-            difference = new Vector2(difference.x*Time.deltaTime*500,difference.y*Time.deltaTime*500);
+            difference = new Vector2(difference.x*Time.deltaTime*10,difference.y*Time.deltaTime*10);
             Vector2 newposition = new Vector2 (camera.transform.position.x,camera.transform.position.y)+difference;
             camera.transform.position = new Vector3(newposition.x,newposition.y,camera.transform.position.z);
         }
@@ -116,13 +132,23 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         }
         if(Input.GetAxisRaw("Mouse ScrollWheel") > 0)
         {
-            direction = direction +1;
-            direction = direction%4;
+            dir = dir +1;
+            dir = dir%4;
+            direction = dir;
+            
         }
         else if(Input.GetAxisRaw("Mouse ScrollWheel") < 0)
         {       
-            direction = direction -1;
-            direction = Mathf.Abs(direction%4);
+            if (direction > 0)
+            {
+                dir = dir -1;
+                dir = dir%4;
+            }
+            else
+            {
+                dir = 3;
+            }
+            direction = dir;
         }
         if (Input.GetKey(KeyCode.Escape))
         {
@@ -150,17 +176,17 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
     public int IsVillage(Vector3Int pos)
     {
         
-        Debug.Log("looking for Village");
+        //Debug.Log("looking for Village");                         This first bit works but after that it doesnt or does it
         for (int i = 0; i < world.villages.Count; i++)
         {
-            Debug.Log(world.villages[0][1]+"in"+pos);
-            Debug.Log(world.villages[i][1]==pos);
+            //Debug.Log(world.villages[0][1]+"in"+pos);
+            //Debug.Log(world.villages[i][1]==pos);
             if (world.villages[i].Contains(pos))
             {
                 return i;
             }
         }
-        //Debug.Log("after For");
+        Debug.Log("after For");
         Vector3Int[] directions =
         {
             new Vector3Int(pos.x-1,pos.y,pos.z),
@@ -175,10 +201,12 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             details.GetTile(directions[3])
         };*/
 
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 4; i++) //4 and not 3 (made a stupid mistake)
         {
             for (int o = 0; o < world.villages.Count; o++)
             {
+                //Debug.Log(world.villages[0][1]+"in"+directions[i]);
+                //Debug.Log(world.villages[0][2]==directions[i]);
                 if (world.villages[o].Contains(directions[i]))
                 {
                     return o;
@@ -186,6 +214,25 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             }
         }
         return -1;
+    }
+    public bool CanPlaceTrack(Vector3Int pos)
+    {
+        Vector3Int[] directions =
+        {
+            new Vector3Int(pos.x-1,pos.y,pos.z),
+            new Vector3Int(pos.x+1,pos.y,pos.z),
+            new Vector3Int(pos.x,pos.y-1,pos.z),
+            new Vector3Int(pos.x,pos.y+1,pos.z)
+        };
+        if (toplace == "straight")
+        {
+            Track theoretical = new Track()
+        }
+        
+        for (int i = 0; i<3; i++)
+        {
+            if (tracks[directions[i]].direction1 = (direction+2)%4)
+        }
     }
     public int IsForest(Vector3Int pos)
     {
