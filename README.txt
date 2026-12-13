@@ -7,7 +7,7 @@ Select the station panel on the left and click on the only button there. Then ho
 From that station you can now place the tracks you find in the track panel. 
 
 How to see my code:
-Download this folder and unzip it into the assets folder of a new unity project using the 60000.4.2f1 editor version.
+Download this folder and unzip it into the assets folder of a new unity project using the 60000.4.2f1 editor version. Import the TextMeshPro packages.
 Open the project and open the downloaded folder. open /Scenes and then SampleScene. You now see what i see.
 
 Fun Facts: The forests in this game spawn randomly. The names of all the villages are real names of german villages.
