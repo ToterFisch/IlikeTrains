@@ -50,7 +50,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         tilepos = new Vector3Int(tilepos.x,tilepos.y,-5);
         TileBase tile = details.GetTile(tilepos);
         int village = IsVillage(tilepos);
-        Debug.Log("village "+village);
+        //Debug.Log("village "+village);
         moneyui.text = money.ToString();
         if (village > -1)
         {
@@ -124,7 +124,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             Vector2 currentposition = new Vector2 (mousepos.x,mousepos.y);
             difference = startposition - currentposition;
             startposition = currentposition;
-            difference = new Vector2(difference.x*Time.deltaTime*100,difference.y*Time.deltaTime*100);
+            difference = new Vector2(difference.x*Time.deltaTime*10,difference.y*Time.deltaTime*10);
             Vector2 newposition = new Vector2 (camera.transform.position.x,camera.transform.position.y)+difference;
             camera.transform.position = new Vector3(newposition.x,newposition.y,camera.transform.position.z);
         }
@@ -325,18 +325,21 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
     }
     public void OpenTrains()
     {
+        Debug.Log("trainsopen");
         trainsui.SetActive(true);
         tracksui.SetActive(false);
         buildsui.SetActive(false);
     }
     public void OpenTracks()
     {
+        Debug.Log("tracksopen");
         trainsui.SetActive(false);
         tracksui.SetActive(true);
         buildsui.SetActive(false);
     }
     public void OpenBuilds()
     {
+        Debug.Log("buildsopen");
         trainsui.SetActive(false);
         tracksui.SetActive(false);
         buildsui.SetActive(true);

@@ -5,6 +5,8 @@ You can place them only if there is a connectable track before it. Start your tr
 How To Play:
 Select the station panel on the left and click on the only button there. Then hover near a village and click to place the station.
 From that station you can now place the tracks you find in the track panel. 
+IMPORTANT: I dont know why but there is a bug that drags the buttons for changing the tab down. Try hitting a little bit
+beneath the bar to change the tab.
 
 How to see my code:
 Download this folder and unzip it into the assets folder of a new unity project using the 60000.4.2f1 editor version. Import the TextMeshPro packages.
