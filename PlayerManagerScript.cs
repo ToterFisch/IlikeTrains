@@ -6,6 +6,8 @@ using System.Collections.Generic;
 using TMPro;
 public class PlayerManagerScript : MonoBehaviour//, IDragHandler
 {
+    public GameObject routeUI;
+    public GameObject routeContent;
     public GameObject villageUI;
     public TMP_Text vilnameUI;
     public TMP_Text einwohnerUI;
@@ -23,12 +25,21 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
     public Vector2 difference;
     public bool dragged;
     public Tilemap details;
+    public Tilemap routemap;
     public string toplace;
     public Vector3Int last;
     public int direction;
     public int dir;
+    public TileBase[] straightstuff = new TileBase[4];
+    public TileBase[] gaystuff = new TileBase[4];
     public Dictionary<Vector3Int,Track> tracks = new Dictionary<Vector3Int,Track>();
-
+    
+    public List<List<Vector3Int>> routes = new List<List<Vector3Int>>();
+    public int routecount;
+    public List<Vector3Int> displayed;
+    public int routecounter = -1;
+    public Vector3Int start;
+    public Vector3Int end;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -56,6 +67,11 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         {
             Debug.Log("villaje"+village);
             ActivateVillage(village);
+        }
+        if (toplace == "route" && start != null && IsTrack(tilepos))
+        {
+            details.SetTile(last,null);
+            routemap.SetTile(tilepos,FittingLine(tilepos));
         }
         if (tile == null || tilepos == last)
         {
@@ -114,6 +130,10 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
                     tracks.Add(tilepos,new Track(tilepos,direction,(direction+2)%4,1,true));
                 }
             }
+        }
+        if (Input.GetMouseButton(0))
+        {
+            
         }
         if (Input.GetMouseButtonDown(1))
         {
@@ -174,6 +194,62 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         villageUI.SetActive(true);
         einwohnerUI.text = world.villages[i].Count.ToString()+"00";
         vilnameUI.text = (world.villagename[i]);
+    }
+    public void DisplayRoute(int rot)
+    {
+        routemap.ClearAllTiles();
+        foreach (Vector3Int marker in routes[rot])
+        {
+            routemap.SetTile(marker,FittingLine(marker));
+        }
+    }
+    public void HideRoutes()
+    {
+        routemap.ClearAllTiles();
+    }
+    public void DisplayRouteUI()
+    {
+        for(int i= 0; i < routes.Count; i++)
+        {
+            GameObject newone = new routeUI();
+            newone.transform.SetParent(routeContent);
+            RoutUIScript script = newone.GetComponent<RoutUIScript>();
+            script.pos = i;
+        }
+    }
+    public TileBase FittingLine(Vector3Int where)
+    {
+        if (tracks[where].direction1 != (tracks[where].direction2 + 2) % 4)
+        {
+            return gaystuff[tracks[where].direction1];
+        }
+        else
+        {
+            return straightstuff[tracks[where].direction1];
+        }
+    }
+    public bool IsTrack(Vector3Int where)
+    {
+        if (tracks[where] != null)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+    
+    public bool IsStation (Vector3Int where)
+    {
+        if (tracks[where].isStation)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
     }
     public int IsVillage(Vector3Int pos)
     {
@@ -347,5 +423,14 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
     public void setToPlace(string text)
     {
         toplace = text;
+    }
+    public void NewRoute()
+    {
+        toplace = "route";
+        List<Vector3Int> newone = new List<Vector3Int>();
+        displayed = newone;
+        routes.Add(newone);
+        routecount ++;
+
     }
 }
