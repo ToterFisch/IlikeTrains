@@ -28,6 +28,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
     public Tilemap routemap;
     public string toplace;
     public Vector3Int last;
+    public Vector3Int lastroute;
     public int direction;
     public int dir;
     public TileBase[] straightstuff = new TileBase[4];
@@ -37,7 +38,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
     public List<List<Vector3Int>> routes = new List<List<Vector3Int>>();
     public int routecount;
     public int displayed;
-    public int routecounter = -1;
+    
     public Vector3Int start;
     public Vector3Int end;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -51,6 +52,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         tracksui.SetActive(false);
         buildsui.SetActive(false);
         direction = 0;
+        routecount  = -1;
     }
 
     // Update is called once per frame
@@ -70,8 +72,10 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         }
         if (toplace == "route" && start != null && IsTrack(tilepos))
         {
+            routemap.SetTile(lastroute,null);
             details.SetTile(last,null);
             routemap.SetTile(tilepos,FittingLine(tilepos));
+            lastroute = tilepos;
         }
         if (tile == null || tilepos == last)
         {
@@ -100,7 +104,9 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             else
             {
                 details.SetTile(last,null);
+                routemap.SetTile(lastroute,null);
                 last = Vector3Int.zero;
+                lastroute = Vector3Int.zero;
             }
             if (village == -1)
             {
@@ -130,26 +136,29 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
                     tracks.Add(tilepos,new Track(tilepos,direction,(direction+2)%4,1,true));
                 }
             }
-        }
-        if (Input.GetMouseButton(0))
-        {
             if (toplace == "route" && start == null && IsStation(tilepos))
             {
+
                 start = tilepos;
                 routes[displayed].Add(tilepos);
                 DisplayRoute(displayed);
+                lastroute = Vector3Int.zero;
             }
             else if (toplace == "route" && start != null && IsTrack(tilepos) && CheckToConnect(tilepos))
             {
                 routes[displayed].Add(tilepos);
                 DisplayRoute(displayed);
+                lastroute = Vector3Int.zero;
             }
-            else if (toplace == "route" && start != null && end != null && IsStation(tilepos))
+            else if (toplace == "route" && start != null && end != null && IsStation(tilepos) && CheckToConnect(tilepos))
             {
+                end = tilepos;
                 routes[displayed].Add(tilepos);
-                DisplayRoutes(displayed);
+                DisplayRoute(displayed);
+                lastroute = Vector3Int.zero;
             }
         }
+        
         if (Input.GetMouseButtonDown(1))
         {
             startposition = new Vector2 (mousepos.x,mousepos.y);
@@ -249,7 +258,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             return straightstuff[tracks[where].direction1];
         }
     }
-    public bool CheckToConnect(Vector3Int where)
+    public bool CheckToConnect(Vector3Int pos)
     {
         Vector3Int[] directions =
         {
@@ -258,71 +267,26 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             new Vector3Int(pos.x,pos.y-1,pos.z),
             new Vector3Int(pos.x-1,pos.y,pos.z)
         };
-        tracks[where]
-        if (toplace == "straight")
-        {
-            //Debug.Log("straigth");
-            theoretical = new Track(pos,(direction+2)%4,direction,1,false);
-
-
-            if (tracks.ContainsKey(directions[direction]))
-            {
-                Debug.Log(tracks[where].direction1.ToString()+tracks[where].direction2.ToString());    //these directions are the right ones
-                if((tracks[directions[tracks[where].direction1]].direction1 == tracks[where].direction1 || tracks[directions[tracks[where].direction1]].direction2 == tracks[where].direction1) && routes[displayed].Contains(directions[tracks[where].direction1]))
-                {
-                    return true;
-                }
-            }
-            if (tracks.ContainsKey(directions[(direction+2)%4]))
-            {
-                Debug.Log(theoretical.direction1.ToString()+theoretical.direction2.ToString()); //these directions are the right ones
-                
-                if(tracks[directions[(direction+2)%4]].direction1 == theoretical.direction2 || tracks[directions[(direction+2)%4]].direction2 == theoretical.direction2)
-                {
-                    return true;
-                }
-            }
+        if (routes[displayed].Contains(directions[tracks[pos].direction1]) || routes[displayed].Contains(directions[tracks[pos].direction2])){
+            return true;
         }
-        else if (toplace == "gay")         //i forgot the "else" here
-        {
-            //Debug.Log("gay");
-            theoretical = new Track(pos,(direction+2)%4,(direction+3)%4,1,false);
-
-            if (tracks.ContainsKey(directions[direction]))
-            {
-                Debug.Log(direction);
-                Debug.Log(theoretical.direction1.ToString()+theoretical.direction2.ToString());    //these directions are the right ones
-                if(tracks[directions[direction]].direction1 == theoretical.direction1 || tracks[directions[direction]].direction2 == theoretical.direction1)
-                {
-                    return true;
-                }
-            }
-            if (tracks.ContainsKey(directions[(direction+1)%4]))
-            {
-                Debug.Log((direction+1)%4);
-                Debug.Log(theoretical.direction1.ToString()+theoretical.direction2.ToString()); //these directions are the right ones
-                if(tracks[directions[(direction+1)%4]].direction1 == theoretical.direction2 || tracks[directions[(direction+1)%4]].direction2 == theoretical.direction2)
-                {
-                    return true;
-                }
-            }
-        }
+        else {return false;}
     }
     public bool IsTrack(Vector3Int where)
     {
-        if (tracks[where] != null)
+        foreach (Vector3Int key in tracks.Keys)
         {
-            return true;
+            if (key == where)
+            {
+                return true;
+            }
         }
-        else
-        {
-            return false;
-        }
+        return false;
     }
     
     public bool IsStation (Vector3Int where)
     {
-        if (tracks[where].isStation)
+        if (IsTrack(where) && tracks[where].isStation)
         {
             return true;
         }
@@ -512,7 +476,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         routecount ++;
         displayed = routecount;
         routes.Add(newone);
-        
+        Debug.Log(routecount);
         GameObject newui = Instantiate(routeUI,routeContent.transform.position,routeContent.transform.rotation);
         newui.transform.SetParent(routeContent.transform);
         RoutUIScript script = newui.GetComponent<RoutUIScript>();

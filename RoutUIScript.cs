@@ -21,17 +21,24 @@ public class RoutUIScript : MonoBehaviour, IPointerDownHandler
     void Update()
     {
         display.text = "Route "+pos.ToString();
+        if (player.displayed != pos)
+        {
+            chosen = false;
+        }
     }
     public void OnPointerDown(PointerEventData eventData)
     {
         if (chosen)
         {
             player.HideRoutes();
+            chosen = false;
         }
         else
         {
             player.DisplayRoute(pos);
             player.toplace = "route";
+            chosen = true;
         }
+        Debug.Log("clicked");
     }
 }
