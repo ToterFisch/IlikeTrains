@@ -36,7 +36,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
     
     public List<List<Vector3Int>> routes = new List<List<Vector3Int>>();
     public int routecount;
-    public List<Vector3Int> displayed;
+    public int displayed;
     public int routecounter = -1;
     public Vector3Int start;
     public Vector3Int end;
@@ -133,7 +133,22 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         }
         if (Input.GetMouseButton(0))
         {
-            
+            if (toplace == "route" && start == null && IsStation(tilepos))
+            {
+                start = tilepos;
+                routes[displayed].Add(tilepos);
+                DisplayRoute(displayed);
+            }
+            else if (toplace == "route" && start != null && IsTrack(tilepos) && CheckToConnect(tilepos))
+            {
+                routes[displayed].Add(tilepos);
+                DisplayRoute(displayed);
+            }
+            else if (toplace == "route" && start != null && end != null && IsStation(tilepos))
+            {
+                routes[displayed].Add(tilepos);
+                DisplayRoutes(displayed);
+            }
         }
         if (Input.GetMouseButtonDown(1))
         {
@@ -202,6 +217,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         {
             routemap.SetTile(marker,FittingLine(marker));
         }
+        displayed = rot;
     }
     public void HideRoutes()
     {
@@ -209,14 +225,19 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
     }
     public void DisplayRouteUI()
     {
+        foreach (Transform child in routeContent.transform)
+        {
+            Destroy(child);
+        }
         for(int i= 0; i < routes.Count; i++)
         {
-            GameObject newone = new routeUI();
-            newone.transform.SetParent(routeContent);
+            GameObject newone = Instantiate(routeUI,routeContent.transform.position,routeContent.transform.rotation);
+            newone.transform.SetParent(routeContent.transform);
             RoutUIScript script = newone.GetComponent<RoutUIScript>();
             script.pos = i;
         }
     }
+    
     public TileBase FittingLine(Vector3Int where)
     {
         if (tracks[where].direction1 != (tracks[where].direction2 + 2) % 4)
@@ -226,6 +247,65 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         else
         {
             return straightstuff[tracks[where].direction1];
+        }
+    }
+    public bool CheckToConnect(Vector3Int where)
+    {
+        Vector3Int[] directions =
+        {
+            new Vector3Int(pos.x,pos.y+1,pos.z),
+            new Vector3Int(pos.x+1,pos.y,pos.z),
+            new Vector3Int(pos.x,pos.y-1,pos.z),
+            new Vector3Int(pos.x-1,pos.y,pos.z)
+        };
+        tracks[where]
+        if (toplace == "straight")
+        {
+            //Debug.Log("straigth");
+            theoretical = new Track(pos,(direction+2)%4,direction,1,false);
+
+
+            if (tracks.ContainsKey(directions[direction]))
+            {
+                Debug.Log(tracks[where].direction1.ToString()+tracks[where].direction2.ToString());    //these directions are the right ones
+                if((tracks[directions[tracks[where].direction1]].direction1 == tracks[where].direction1 || tracks[directions[tracks[where].direction1]].direction2 == tracks[where].direction1) && routes[displayed].Contains(directions[tracks[where].direction1]))
+                {
+                    return true;
+                }
+            }
+            if (tracks.ContainsKey(directions[(direction+2)%4]))
+            {
+                Debug.Log(theoretical.direction1.ToString()+theoretical.direction2.ToString()); //these directions are the right ones
+                
+                if(tracks[directions[(direction+2)%4]].direction1 == theoretical.direction2 || tracks[directions[(direction+2)%4]].direction2 == theoretical.direction2)
+                {
+                    return true;
+                }
+            }
+        }
+        else if (toplace == "gay")         //i forgot the "else" here
+        {
+            //Debug.Log("gay");
+            theoretical = new Track(pos,(direction+2)%4,(direction+3)%4,1,false);
+
+            if (tracks.ContainsKey(directions[direction]))
+            {
+                Debug.Log(direction);
+                Debug.Log(theoretical.direction1.ToString()+theoretical.direction2.ToString());    //these directions are the right ones
+                if(tracks[directions[direction]].direction1 == theoretical.direction1 || tracks[directions[direction]].direction2 == theoretical.direction1)
+                {
+                    return true;
+                }
+            }
+            if (tracks.ContainsKey(directions[(direction+1)%4]))
+            {
+                Debug.Log((direction+1)%4);
+                Debug.Log(theoretical.direction1.ToString()+theoretical.direction2.ToString()); //these directions are the right ones
+                if(tracks[directions[(direction+1)%4]].direction1 == theoretical.direction2 || tracks[directions[(direction+1)%4]].direction2 == theoretical.direction2)
+                {
+                    return true;
+                }
+            }
         }
     }
     public bool IsTrack(Vector3Int where)
@@ -329,7 +409,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
                 }
             }
         }
-        else if (toplace == "gay")         //i forgot the else here
+        else if (toplace == "gay")         //i forgot the "else" here
         {
             //Debug.Log("gay");
             theoretical = new Track(pos,(direction+2)%4,(direction+3)%4,1,false);
@@ -405,6 +485,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         trainsui.SetActive(true);
         tracksui.SetActive(false);
         buildsui.SetActive(false);
+        DisplayRouteUI();
     }
     public void OpenTracks()
     {
@@ -428,9 +509,14 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
     {
         toplace = "route";
         List<Vector3Int> newone = new List<Vector3Int>();
-        displayed = newone;
-        routes.Add(newone);
         routecount ++;
-
+        displayed = routecount;
+        routes.Add(newone);
+        
+        GameObject newui = Instantiate(routeUI,routeContent.transform.position,routeContent.transform.rotation);
+        newui.transform.SetParent(routeContent.transform);
+        RoutUIScript script = newui.GetComponent<RoutUIScript>();
+        script.pos = routecount;
+        script.chosen = true;
     }
 }

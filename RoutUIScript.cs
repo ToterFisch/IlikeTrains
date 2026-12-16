@@ -1,0 +1,37 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using UnityEngine.Tilemaps;
+using System.Collections.Generic;
+using TMPro;
+public class RoutUIScript : MonoBehaviour, IPointerDownHandler
+{
+    public int pos;
+    public TMP_Text display;
+    public PlayerManagerScript player;
+    public bool chosen;
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        player = GameObject.Find("PlayerManager").GetComponent<PlayerManagerScript>();
+        chosen = false;
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        display.text = "Route "+pos.ToString();
+    }
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        if (chosen)
+        {
+            player.HideRoutes();
+        }
+        else
+        {
+            player.DisplayRoute(pos);
+            player.toplace = "route";
+        }
+    }
+}
