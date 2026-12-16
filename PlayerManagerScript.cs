@@ -62,6 +62,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         Vector3Int tilepos = details.WorldToCell(mousepos);
         tilepos = new Vector3Int(tilepos.x,tilepos.y,-5);
         TileBase tile = details.GetTile(tilepos);
+        TileBase routetile = routemap.GetTile(tilepos);
         int village = IsVillage(tilepos);
         //Debug.Log("village "+village);
         moneyui.text = money.ToString();
@@ -70,7 +71,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             Debug.Log("villaje"+village);
             ActivateVillage(village);
         }
-        if (toplace == "route" && start != null && IsTrack(tilepos))
+        if (toplace == "route" && routetile == null && start != null && IsTrack(tilepos))
         {
             routemap.SetTile(lastroute,null);
             details.SetTile(last,null);
@@ -118,17 +119,18 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         
         if (Input.GetMouseButtonDown(0))
         {
-            if (toplace == "straight" && CanPlaceTrack(tilepos))
+            
+            if (toplace == "straight" && tile == straighttrackimage[direction] && CanPlaceTrack(tilepos))
             {
                 last = Vector3Int.zero;
                 tracks.Add(tilepos,new Track(tilepos,direction,(direction+2)%4,1,false));
             }
-            if (toplace == "gay" && CanPlaceTrack(tilepos))
+            if (toplace == "gay" && tile == gaytrackimage[direction] && CanPlaceTrack(tilepos))
             {
                 last = Vector3Int.zero;
                 tracks.Add(tilepos,new Track(tilepos,direction,(direction+1)%4,1,false));
             }
-            if (toplace == "station")
+            if (toplace == "station" && tile == stationtiles[direction])
             {
                 if(village > -1)
                 {
@@ -136,21 +138,22 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
                     tracks.Add(tilepos,new Track(tilepos,direction,(direction+2)%4,1,true));
                 }
             }
-            if (toplace == "route" && start == null && IsStation(tilepos))
+            if (toplace == "route" && routetile == FittingLine(tilepos) &&  start == Vector3Int.zero && IsStation(tilepos))
             {
-
+                Debug.Log("start");
                 start = tilepos;
                 routes[displayed].Add(tilepos);
                 DisplayRoute(displayed);
                 lastroute = Vector3Int.zero;
             }
-            else if (toplace == "route" && start != null && IsTrack(tilepos) && CheckToConnect(tilepos))
+            else if (toplace == "route" && routetile == FittingLine(tilepos) && start != null && IsTrack(tilepos) && CheckToConnect(tilepos))
             {
+                
                 routes[displayed].Add(tilepos);
                 DisplayRoute(displayed);
                 lastroute = Vector3Int.zero;
             }
-            else if (toplace == "route" && start != null && end != null && IsStation(tilepos) && CheckToConnect(tilepos))
+            else if (toplace == "route" && routetile == FittingLine(tilepos) && start != null && end != null && IsStation(tilepos) && CheckToConnect(tilepos))
             {
                 end = tilepos;
                 routes[displayed].Add(tilepos);
@@ -222,8 +225,10 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
     public void DisplayRoute(int rot)
     {
         routemap.ClearAllTiles();
+        Debug.Log("route: "+(routes.Count-1).ToString());
         foreach (Vector3Int marker in routes[rot])
         {
+            Debug.Log("for: " + rot);
             routemap.SetTile(marker,FittingLine(marker));
         }
         displayed = rot;
