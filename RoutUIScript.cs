@@ -31,6 +31,7 @@ public class RoutUIScript : MonoBehaviour, IPointerDownHandler
         if (chosen)
         {
             player.HideRoutes();
+            player.toplace = null;
             chosen = false;
         }
         else

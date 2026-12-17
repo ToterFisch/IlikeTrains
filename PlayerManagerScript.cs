@@ -36,6 +36,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
     public Dictionary<Vector3Int,Track> tracks = new Dictionary<Vector3Int,Track>();
     
     public List<List<Vector3Int>> routes = new List<List<Vector3Int>>();
+    public List<bool> routesintact = new List<bool>();
     public int routecount;
     public int displayed;
     
@@ -130,7 +131,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
                 last = Vector3Int.zero;
                 tracks.Add(tilepos,new Track(tilepos,direction,(direction+1)%4,1,false));
             }
-            if (toplace == "station" && tile == stationtiles[direction])
+            if (toplace == "station" && tile == stationtiles[direction] && !IsTrack(tilepos))
             {
                 if(village > -1)
                 {
@@ -138,7 +139,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
                     tracks.Add(tilepos,new Track(tilepos,direction,(direction+2)%4,1,true));
                 }
             }
-            if (toplace == "route" && routetile == FittingLine(tilepos) &&  start == Vector3Int.zero && IsStation(tilepos))
+            if (toplace == "route" &&  start == Vector3Int.zero && IsStation(tilepos) && routetile == FittingLine(tilepos))
             {
                 Debug.Log("start");
                 start = tilepos;
@@ -146,14 +147,14 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
                 DisplayRoute(displayed);
                 lastroute = Vector3Int.zero;
             }
-            else if (toplace == "route" && routetile == FittingLine(tilepos) && start != null && IsTrack(tilepos) && CheckToConnect(tilepos))
+            else if (toplace == "route" && start != null && IsTrack(tilepos) && CheckToConnect(tilepos) && routetile == FittingLine(tilepos))
             {
                 
                 routes[displayed].Add(tilepos);
                 DisplayRoute(displayed);
                 lastroute = Vector3Int.zero;
             }
-            else if (toplace == "route" && routetile == FittingLine(tilepos) && start != null && end != null && IsStation(tilepos) && CheckToConnect(tilepos))
+            else if (toplace == "route" && start != null && end != null && IsStation(tilepos) && CheckToConnect(tilepos) && routetile == FittingLine(tilepos))
             {
                 end = tilepos;
                 routes[displayed].Add(tilepos);
@@ -272,6 +273,13 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             new Vector3Int(pos.x,pos.y-1,pos.z),
             new Vector3Int(pos.x-1,pos.y,pos.z)
         };
+        for (int i = 0; i<routes[displayed].Count; i++)
+        {
+            if (routes[displayed][i] == pos)
+            {
+                return false;
+            }
+        }
         if (routes[displayed].Contains(directions[tracks[pos].direction1]) || routes[displayed].Contains(directions[tracks[pos].direction2])){
             return true;
         }
@@ -353,6 +361,10 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             
             
         };
+        if (IsTrack(pos))
+        {
+            return false;
+        }
         Track theoretical = new Track(pos,-1,-1,-1,false);
         if (toplace == "straight")
         {
