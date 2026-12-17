@@ -14,6 +14,7 @@ public class RoutUIScript : MonoBehaviour, IPointerDownHandler
     void Start()
     {
         player = GameObject.Find("PlayerManager").GetComponent<PlayerManagerScript>();
+        
         chosen = false;
     }
 
@@ -28,18 +29,28 @@ public class RoutUIScript : MonoBehaviour, IPointerDownHandler
     }
     public void OnPointerDown(PointerEventData eventData)
     {
+        Image image = this.gameObject.GetComponent<Image>();
         if (chosen)
         {
             player.HideRoutes();
             player.toplace = null;
+            player.displayed = -1;
+            image.color = new Color(255, 255, 255 );
             chosen = false;
         }
-        else
+        else if (!player.routesintact[pos])
         {
             player.DisplayRoute(pos);
             player.toplace = "route";
+            image.color = new Color(0, 0, 0 );
             chosen = true;
         }
-        Debug.Log("clicked");
+        else if (player.routesintact[pos])
+        {
+            player.DisplayRoute(pos);
+            image.color = new Color(0,0,0);
+            chosen = true;
+        }
+        //Debug.Log("clicked");
     }
 }

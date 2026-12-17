@@ -156,9 +156,10 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             }
             else if (toplace == "route" && start != null && end != null && IsStation(tilepos) && CheckToConnect(tilepos) && routetile == FittingLine(tilepos))
             {
-                end = tilepos;
                 routes[displayed].Add(tilepos);
-                DisplayRoute(displayed);
+                HideRoutes();
+                routesintact[displayed] = true;
+                displayed = -1;
                 lastroute = Vector3Int.zero;
             }
         }
@@ -493,6 +494,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         routecount ++;
         displayed = routecount;
         routes.Add(newone);
+        routesintact.Add(false);
         Debug.Log(routecount);
         GameObject newui = Instantiate(routeUI,routeContent.transform.position,routeContent.transform.rotation);
         newui.transform.SetParent(routeContent.transform);
