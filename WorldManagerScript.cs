@@ -160,4 +160,31 @@ public class WorldManagerScript : MonoBehaviour
         }
         forcount++;
     }
+    public int CalculatePassengers(int route)
+    {
+        int vil1 = player.IsVillage(player.routes[route][0]);
+        int vil2 = player.IsVillage(player.routes[route][player.routes[route].Count-1]);
+        if (vil1 != vil2)
+        {
+            return Mathf.RoundToInt(((villages[vil1].Count*1f) / (villages[vil2].Count*1f)) * 5);
+        }
+        else
+        {
+            return 0;
+        }
+    }
+    //for the other direction
+    public int PassengersCalculate(int route)
+    {
+        int vil1 = player.IsVillage(player.routes[route][player.routes[route].Count-1]);
+        int vil2 = player.IsVillage(player.routes[route][0]);
+        if (vil1 != vil2)
+        {
+            return Mathf.RoundToInt(((villages[vil1].Count*1f) / (villages[vil2].Count*1f)) * 5);
+        }
+        else
+        {
+            return 0;
+        }
+    }
 }

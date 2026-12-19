@@ -244,7 +244,8 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
     {
         foreach (Transform child in routeContent.transform)
         {
-            Destroy(child);
+            //child.gameObject.GetComponent<RoutUIScript>().image = null;               the problem was i only destroyed the transform and not the object
+            Destroy(child.gameObject);
         }
         for(int i= 0; i < routes.Count; i++)
         {
@@ -487,6 +488,10 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
     public void setToPlace(string text)
     {
         toplace = text;
+    }
+    public void CashOut(int passengers, int route)
+    {
+        money += passengers * routes[route].Count;
     }
     public void NewRoute()
     {

@@ -10,11 +10,12 @@ public class RoutUIScript : MonoBehaviour, IPointerDownHandler
     public TMP_Text display;
     public PlayerManagerScript player;
     public bool chosen;
+    public Image image;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         player = GameObject.Find("PlayerManager").GetComponent<PlayerManagerScript>();
-        
+        image = this.gameObject.GetComponent<Image>();
         chosen = false;
     }
 
@@ -24,7 +25,7 @@ public class RoutUIScript : MonoBehaviour, IPointerDownHandler
         display.text = "Route "+pos.ToString();
         if (player.displayed != pos)
         {
-            Image image = this.gameObject.GetComponent<Image>();
+            
             chosen = false;
             player.HideRoutes();
             player.toplace = null;
@@ -33,7 +34,7 @@ public class RoutUIScript : MonoBehaviour, IPointerDownHandler
     }
     public void OnPointerDown(PointerEventData eventData)
     {
-        Image image = this.gameObject.GetComponent<Image>();
+        
         if (chosen)
         {
             player.HideRoutes();

@@ -128,7 +128,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   pos: 0
-  speed: 1
+  speed: 0.5
   player: {fileID: 0}
   world: {fileID: 0}
   anna: {fileID: 0}
