@@ -3,9 +3,12 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using UnityEngine.Tilemaps;
 using System.Collections.Generic;
+using System.Collections;
 using TMPro;
 public class PlayerManagerScript : MonoBehaviour//, IDragHandler
 {
+    public Transform canvastransform;
+    public GameObject negative;
     public GameObject routeUI;
     public GameObject routeContent;
     public GameObject villageUI;
@@ -128,11 +131,14 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             {
                 last = Vector3Int.zero;
                 tracks.Add(tilepos,new Track(tilepos,direction,(direction+2)%4,1,false));
+                StartCoroutine(DoText(20,tilepos));
+                
             }
             if (toplace == "gay" && tile == gaytrackimage[direction] && CanPlaceTrack(tilepos))
             {
                 last = Vector3Int.zero;
                 tracks.Add(tilepos,new Track(tilepos,direction,(direction+1)%4,1,false));
+                StartCoroutine(DoText(20,tilepos));
             }
             if (toplace == "station" && tile == stationtiles[direction] && !IsTrack(tilepos))
             {
@@ -140,6 +146,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
                 {
                     last = Vector3Int.zero;
                     tracks.Add(tilepos,new Track(tilepos,direction,(direction+2)%4,1,true));
+                    StartCoroutine(DoText(50,tilepos));
                 }
             }
             if (toplace == "route" &&  start == Vector3Int.zero && IsStation(tilepos) && routetile == FittingLine(tilepos))
@@ -261,7 +268,16 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             script.pos = i;
         }
     }
-    
+    public IEnumerator DoText(int minus,Vector3Int pos)
+    {
+        money -= minus;
+        GameObject obj = Instantiate (negative,details.GetCellCenterWorld(pos),Quaternion.Euler(0,0,0));
+        obj.transform.SetParent(canvastransform);
+        TMP_Text tex = obj.GetComponent<TMP_Text>();
+        tex.text = "-"+minus.ToString();
+        yield return new WaitForSeconds(2f);
+        Destroy(obj);
+    }
     public TileBase FittingLine(Vector3Int where)
     {
         if (tracks[where].direction1 != (tracks[where].direction2 + 2) % 4)

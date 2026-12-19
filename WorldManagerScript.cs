@@ -175,6 +175,7 @@ public class WorldManagerScript : MonoBehaviour
         }
         forcount++;
     }
+    
     public int CalculatePassengers(int route)
     {
         int vil1 = player.IsVillage(player.routes[route][0]);
