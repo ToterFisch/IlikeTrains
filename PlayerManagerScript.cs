@@ -65,6 +65,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
     // Update is called once per frame
     void Update()
     {
+        Debug.Log(Screen.width.ToString()+"and"+Screen.height.ToString());
         Vector3 mousepos = Camera.main.ScreenToWorldPoint(Input.mousePosition); //the screen to world stuff solves a problem i had 
         Vector3Int tilepos = details.WorldToCell(mousepos);
         tilepos = new Vector3Int(tilepos.x,tilepos.y,-5);

@@ -1,5 +1,6 @@
-​This is the unfinished prototype of a game where you place tracks to connect villages with trains and earn money doing so. In the moment you can place tracks. 
-You can place them only if there is a connectable track before it. Start your tracks by placing a station next to a village.
+​This is the unfinished prototype of a game where you place tracks to connect villages with trains and earn money doing so.
+In the moment you can place tracks. You can place them only if there is a connectable track before it. 
+Start your tracks by placing a station next to a village.
 
 
 How To Play:
@@ -14,3 +15,9 @@ Open the project and open the downloaded folder. open /Scenes and then SampleSce
 
 Fun Facts: The forests in this game spawn randomly. The names of all the villages are real names of german villages.
 
+
+Deir Reviewers from Terra: 
+I dont know when you will see this bt if youre reviewing the first ship of this game (called "I like Trains") then please be aware that the current
+demo has changed to my description in the ship. The buttons should be mostly where you would think they are (my reship says something different
+because it was different back then) as long as you do not go fullscreen.
+Going fullscreen will ruin the whole UI please dont do that.
