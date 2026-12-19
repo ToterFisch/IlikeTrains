@@ -9,6 +9,7 @@ public class WorldManagerScript : MonoBehaviour
     public GameObject train;
     public PlayerManagerScript player;
     public List<List<Vector3Int>> villages = new List<List<Vector3Int>>();
+    public int[][] connections;
     public List<string> villagename = new List<string>();
     public int vilcount;
     public List<List<Vector3Int>> forests = new List<List<Vector3Int>>();
@@ -23,6 +24,15 @@ public class WorldManagerScript : MonoBehaviour
         SetStuff(level);
         vilcount = 0;
         forcount = 0;
+        connections = new int[villages.Count][];
+        for (int i = 0; i < connections.Length; i++)
+        {
+            connections[i] = new int[villages.Count];
+            for (int o = 0; o < connections[i].Length; o++)
+            {
+                connections[i][o] = 0;
+            }
+        }
     }
 
     // Update is called once per frame
@@ -38,6 +48,11 @@ public class WorldManagerScript : MonoBehaviour
                 player.routezustand[i] = 2;
             }
         }
+    }
+    public void SetConnection(int route)
+    {
+        connections[player.IsVillage(player.routes[route][0])][player.IsVillage(player.routes[route][player.routes[route].Count-1])] +=1;
+        connections[player.IsVillage(player.routes[route][player.routes[route].Count-1])][player.IsVillage(player.routes[route][0])] +=1;
     }
     public void SetStuff(int i)
     {
@@ -166,7 +181,7 @@ public class WorldManagerScript : MonoBehaviour
         int vil2 = player.IsVillage(player.routes[route][player.routes[route].Count-1]);
         if (vil1 != vil2)
         {
-            return Mathf.RoundToInt(((villages[vil1].Count*1f) / (villages[vil2].Count*1f)) * 5);
+            return Mathf.RoundToInt((((villages[vil1].Count*1f) / (villages[vil2].Count*1f)) * 5f)/(connections[vil1][vil2] * 1f));
         }
         else
         {
@@ -180,7 +195,7 @@ public class WorldManagerScript : MonoBehaviour
         int vil2 = player.IsVillage(player.routes[route][0]);
         if (vil1 != vil2)
         {
-            return Mathf.RoundToInt(((villages[vil1].Count*1f) / (villages[vil2].Count*1f)) * 5);
+            return Mathf.RoundToInt((((villages[vil1].Count*1f) / (villages[vil2].Count*1f)) * 5f)/(connections[vil1][vil2] * 1f));
         }
         else
         {

@@ -162,7 +162,9 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
                 start = Vector3Int.zero;
                 end = Vector3Int.zero;
                 routes[displayed].Add(tilepos);
+                world.SetConnection(displayed);
                 HideRoutes();
+                toplace = null;
                 routezustand[displayed] = 1;
                 displayed = -1;
                 lastroute = Vector3Int.zero;
