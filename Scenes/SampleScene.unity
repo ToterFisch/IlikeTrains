@@ -113741,6 +113741,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11f26b46812c0222384b49399f4c7425, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  train: {fileID: 7532577660067687663, guid: 4c1eb7a5f4035734881da2b27be2cc6e, type: 3}
   player: {fileID: 495969835}
   villagename: []
   vilcount: 0
@@ -114174,7 +114175,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 873433165}
   m_Direction: 2
   m_Value: 0
-  m_Size: 0.99974525
+  m_Size: 0.99999374
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -114293,6 +114294,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2275ca2ab272aec47a62130df740053e, type: 2}
   - {fileID: 11400000, guid: 28d59929c917f9b7cb60412cd0b55469, type: 2}
   - {fileID: 11400000, guid: 514a2e351bce7b9e9bb0e55f88ed29bc, type: 2}
+  routezustand: 
   routecount: 0
   displayed: 0
   start: {x: 0, y: 0, z: 0}
@@ -115788,7 +115790,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0.00006421642}
+  m_AnchoredPosition: {x: 0, y: 0.00063885463}
   m_SizeDelta: {x: 0, y: 300}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1324416609

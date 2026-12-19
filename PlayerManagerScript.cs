@@ -36,7 +36,8 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
     public Dictionary<Vector3Int,Track> tracks = new Dictionary<Vector3Int,Track>();
     
     public List<List<Vector3Int>> routes = new List<List<Vector3Int>>();
-    public List<bool> routesintact = new List<bool>();
+    //public List<bool> routesintact = new List<bool>();
+    public List<int> routezustand = new List<int>();
     public int routecount;
     public int displayed;
     
@@ -147,7 +148,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
                 DisplayRoute(displayed);
                 lastroute = Vector3Int.zero;
             }
-            else if (toplace == "route" && start != null && IsTrack(tilepos) && CheckToConnect(tilepos) && routetile == FittingLine(tilepos))
+            else if (toplace == "route" && start != null && IsTrack(tilepos) && !IsStation(tilepos) && CheckToConnect(tilepos) && routetile == FittingLine(tilepos))
             {
                 
                 routes[displayed].Add(tilepos);
@@ -158,7 +159,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
             {
                 routes[displayed].Add(tilepos);
                 HideRoutes();
-                routesintact[displayed] = true;
+                routezustand[displayed] = 1;
                 displayed = -1;
                 lastroute = Vector3Int.zero;
             }
@@ -494,7 +495,7 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         routecount ++;
         displayed = routecount;
         routes.Add(newone);
-        routesintact.Add(false);
+        routezustand.Add(0);
         Debug.Log(routecount);
         GameObject newui = Instantiate(routeUI,routeContent.transform.position,routeContent.transform.rotation);
         newui.transform.SetParent(routeContent.transform);

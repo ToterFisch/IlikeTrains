@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using TMPro;
 public class WorldManagerScript : MonoBehaviour
 {
+    public GameObject train;
     public PlayerManagerScript player;
     public List<List<Vector3Int>> villages = new List<List<Vector3Int>>();
     public List<string> villagename = new List<string>();
@@ -27,7 +28,16 @@ public class WorldManagerScript : MonoBehaviour
     // Update is called once per frame
     void Update() 
     {
-        
+        for(int i = 0; i<player.routes.Count; i++)
+        {
+            if (player.routezustand[i] == 1)
+            {
+                GameObject newtrain = Instantiate (train,new Vector3(player.details.GetCellCenterWorld(player.routes[i][0]).x,player.details.GetCellCenterWorld(player.routes[i][0]).y,-6), Quaternion.Euler(0,0,0));
+                TrainScript script = newtrain.GetComponent<TrainScript>();
+                script.pos = i;
+                player.routezustand[i] = 2;
+            }
+        }
     }
     public void SetStuff(int i)
     {
