@@ -55,6 +55,8 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
         buildsui.SetActive(false);
         direction = 0;
         routecount  = -1;
+        start = Vector3Int.zero;
+        end = Vector3Int.zero;
     }
 
     // Update is called once per frame
@@ -148,15 +150,17 @@ public class PlayerManagerScript : MonoBehaviour//, IDragHandler
                 DisplayRoute(displayed);
                 lastroute = Vector3Int.zero;
             }
-            else if (toplace == "route" && start != null && IsTrack(tilepos) && !IsStation(tilepos) && CheckToConnect(tilepos) && routetile == FittingLine(tilepos))
+            else if (toplace == "route" && start != Vector3Int.zero && IsTrack(tilepos) && !IsStation(tilepos) && CheckToConnect(tilepos) && routetile == FittingLine(tilepos))
             {
                 
                 routes[displayed].Add(tilepos);
                 DisplayRoute(displayed);
                 lastroute = Vector3Int.zero;
             }
-            else if (toplace == "route" && start != null && end != null && IsStation(tilepos) && CheckToConnect(tilepos) && routetile == FittingLine(tilepos))
+            else if (toplace == "route" && start != Vector3Int.zero && end == Vector3Int.zero && IsStation(tilepos) && CheckToConnect(tilepos) && routetile == FittingLine(tilepos))
             {
+                start = Vector3Int.zero;
+                end = Vector3Int.zero;
                 routes[displayed].Add(tilepos);
                 HideRoutes();
                 routezustand[displayed] = 1;

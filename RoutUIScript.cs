@@ -23,7 +23,7 @@ public class RoutUIScript : MonoBehaviour, IPointerDownHandler
     void Update()
     {
         display.text = "Route "+pos.ToString();
-        if (player.displayed != pos)
+        if (player.displayed != pos && chosen == true)
         {
             
             chosen = false;
